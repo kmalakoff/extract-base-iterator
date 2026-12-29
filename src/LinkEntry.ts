@@ -7,6 +7,8 @@ import Queue from 'queue-cb';
 import chmod from './fs/chmod.ts';
 import chown from './fs/chown.ts';
 import utimes from './fs/utimes.ts';
+import assertNoSymlinkInPath from './shared/assertNoSymlinkInPath.ts';
+import { assertNoParentPart } from './shared/assertSafeEntryPath.ts';
 import { objectAssign } from './shared/index.ts';
 import safeJoinPath from './shared/safeJoinPath.ts';
 import stripPath from './shared/stripPath.ts';
@@ -33,6 +35,9 @@ export default class LinkEntry {
     if (this.type === undefined) this.type = 'link';
   }
 
+  /**
+   * Creates the entry below `dest`. Entries must be created one at a time: wait for the callback before creating the next.
+   */
   create(dest: string, callback: NoParamCallback): void;
   create(dest: string, options: ExtractOptions, callback: NoParamCallback): void;
   create(dest: string, options?: ExtractOptions): Promise<boolean>;
@@ -42,6 +47,8 @@ export default class LinkEntry {
 
     if (typeof callback === 'function') {
       try {
+        assertNoParentPart('path', this.path);
+        assertNoParentPart('linkpath', this.linkpath);
         const normalizedPath = path.normalize(this.path);
         const fullPath = safeJoinPath(dest, stripPath(normalizedPath, options));
         if (isAbsolute(this.linkpath)) {
@@ -53,6 +60,8 @@ export default class LinkEntry {
         const linkFullPath = safeJoinPath(dest, stripPath(normalizedLinkpath, options));
 
         const queue = new Queue(1);
+        queue.defer((cb) => assertNoSymlinkInPath(dest, fullPath, false, cb));
+        queue.defer((cb) => assertNoSymlinkInPath(dest, linkFullPath, true, cb));
         if (options.force) {
           queue.defer((callback) => {
             rm(fullPath, (err) => {

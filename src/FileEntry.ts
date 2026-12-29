@@ -6,6 +6,8 @@ import Queue from 'queue-cb';
 import chmod from './fs/chmod.ts';
 import chown from './fs/chown.ts';
 import utimes from './fs/utimes.ts';
+import assertNoSymlinkInPath from './shared/assertNoSymlinkInPath.ts';
+import { assertNoParentPart } from './shared/assertSafeEntryPath.ts';
 import { objectAssign } from './shared/index.ts';
 import safeJoinPath from './shared/safeJoinPath.ts';
 import stripPath from './shared/stripPath.ts';
@@ -36,6 +38,9 @@ export default class FileEntry {
     if ((this as unknown as AbstractFileEntry)._writeFile === undefined) throw new Error('File this missing _writeFile. Please implement this method in your subclass');
   }
 
+  /**
+   * Creates the entry below `dest`. Entries must be created one at a time: wait for the callback before creating the next.
+   */
   create(dest: string, callback: NoParamCallback): void;
   create(dest: string, options: ExtractOptions, callback: NoParamCallback): void;
   create(dest: string, options?: ExtractOptions): Promise<boolean>;
@@ -45,10 +50,12 @@ export default class FileEntry {
 
     if (typeof callback === 'function') {
       try {
+        assertNoParentPart('path', this.path);
         const normalizedPath = path.normalize(this.path);
         const fullPath = safeJoinPath(dest, stripPath(normalizedPath, options));
 
         const queue = new Queue(1);
+        queue.defer((cb) => assertNoSymlinkInPath(dest, fullPath, true, cb));
         if (options.force) {
           queue.defer((callback) => {
             rm(fullPath, (err) => {

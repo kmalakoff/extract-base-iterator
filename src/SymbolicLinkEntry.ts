@@ -9,6 +9,8 @@ import chmod from './fs/chmod.ts';
 import chown from './fs/chown.ts';
 import lutimes from './fs/lutimes.ts';
 import symlinkWin32 from './fs/symlinkWin32.ts';
+import assertNoSymlinkInPath from './shared/assertNoSymlinkInPath.ts';
+import { assertNoParentPart, assertSymlinkTargetSafe } from './shared/assertSafeEntryPath.ts';
 import { objectAssign } from './shared/index.ts';
 import safeJoinPath from './shared/safeJoinPath.ts';
 import stripPath from './shared/stripPath.ts';
@@ -35,6 +37,9 @@ export default class SymbolicLinkEntry {
     if (this.type === undefined) this.type = 'symlink';
   }
 
+  /**
+   * Creates the entry below `dest`. Entries must be created one at a time: wait for the callback before creating the next.
+   */
   create(dest: string, callback: NoParamCallback): void;
   create(dest: string, options: ExtractOptions, callback: NoParamCallback): void;
   create(dest: string, options?: ExtractOptions): Promise<boolean>;
@@ -44,22 +49,23 @@ export default class SymbolicLinkEntry {
 
     if (typeof callback === 'function') {
       try {
+        assertNoParentPart('path', this.path);
         const normalizedPath = path.normalize(this.path);
-        const fullPath = safeJoinPath(dest, stripPath(normalizedPath, options));
+        const strippedPath = stripPath(normalizedPath, options);
+        const fullPath = safeJoinPath(dest, strippedPath);
 
         if (isAbsolute(this.linkpath)) {
           const err = new Error(`Absolute linkpath rejected: '${this.linkpath}'`) as NodeJS.ErrnoException;
           err.code = 'ETRAVERSAL';
           throw err;
         }
-        // Resolve the symlink target against the symlink's own directory and verify it
-        // stays within dest. safeJoinPath throws ETRAVERSAL if it escapes.
+        assertSymlinkTargetSafe(this.linkpath, strippedPath);
         const targetAbs = path.resolve(path.dirname(fullPath), this.linkpath);
-        safeJoinPath(dest, path.relative(dest, targetAbs));
         const normalizedLinkpath = path.relative(path.dirname(fullPath), targetAbs);
         const linkFullPath = targetAbs;
 
         const queue = new Queue(1);
+        queue.defer((cb) => assertNoSymlinkInPath(dest, fullPath, false, cb));
         if (options.force) {
           queue.defer((callback) => {
             rm(fullPath, (err) => {

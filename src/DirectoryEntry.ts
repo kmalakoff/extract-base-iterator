@@ -4,6 +4,8 @@ import Queue from 'queue-cb';
 import chmod from './fs/chmod.ts';
 import chown from './fs/chown.ts';
 import utimes from './fs/utimes.ts';
+import assertNoSymlinkInPath from './shared/assertNoSymlinkInPath.ts';
+import { assertNoParentPart } from './shared/assertSafeEntryPath.ts';
 import { objectAssign } from './shared/index.ts';
 import safeJoinPath from './shared/safeJoinPath.ts';
 import stripPath from './shared/stripPath.ts';
@@ -29,6 +31,9 @@ export default class DirectoryEntry {
     if (this.basename === undefined) this.basename = path.basename(this.path);
   }
 
+  /**
+   * Creates the entry below `dest`. Entries must be created one at a time: wait for the callback before creating the next.
+   */
   create(dest: string, callback: NoParamCallback): void;
   create(dest: string, options: ExtractOptions, callback: NoParamCallback): void;
   create(dest: string, options?: ExtractOptions): Promise<boolean>;
@@ -38,11 +43,13 @@ export default class DirectoryEntry {
 
     if (typeof callback === 'function') {
       try {
+        assertNoParentPart('path', this.path);
         const normalizedPath = path.normalize(this.path);
         const fullPath = safeJoinPath(dest, stripPath(normalizedPath, options));
 
         // do not check for the existence of the directory but allow out-of-order calling
         const queue = new Queue(1);
+        queue.defer((cb) => assertNoSymlinkInPath(dest, fullPath, true, cb));
         queue.defer((cb) => mkdirp(fullPath, (err) => cb(err)));
         queue.defer((cb) => waitForAccess(fullPath, cb));
         queue.defer((cb) => chmod(fullPath, this, options as ExtractOptions, (err) => cb(err)));
