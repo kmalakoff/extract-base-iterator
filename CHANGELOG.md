@@ -19,6 +19,7 @@ All notable changes to extract-base-iterator are documented here.
 ### Fixed
 
 - Entries are rejected with `ETRAVERSAL` when any existing folder in their path below the destination is a symlink, and hard links to symlinks are rejected. Entry paths and hard link targets containing `..` are rejected, and symlink targets may only have `..` at their start and must resolve inside the destination. An archive that puts entries below a symlinked folder of its own (for example `lib -> lib64`, then `lib/x`) is now refused, as node-tar refuses it. Entries must be created one at a time.
+- Reported by F1Security Team HLML (@HLMLSAMDO).
 
 ## [3.5.0] - 2026-11-23
 
