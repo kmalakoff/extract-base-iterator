@@ -3,10 +3,10 @@ import type { Entry } from 'extract-base-iterator';
 import { safeRm } from 'fs-remove-compat';
 import mkdirp from 'mkdirp-classic';
 import { TARGET, TMP_DIR } from '../lib/constants.ts';
-import EntriesIterator from '../lib/EntriesIterator.ts';
+import EntriesIterator from '../lib/entries-iterator.ts';
 import extract from '../lib/extract.ts';
-import loadEntries from '../lib/loadEntries.ts';
-import validateFiles from '../lib/validateFiles.ts';
+import loadEntries from '../lib/load-entries.ts';
+import validateFiles from '../lib/validate-files.ts';
 
 describe('iterator', () => {
   const entries = loadEntries();

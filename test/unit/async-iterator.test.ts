@@ -4,9 +4,9 @@ import { safeRm } from 'fs-remove-compat';
 import mkdirp from 'mkdirp-classic';
 import Pinkie from 'pinkie-promise';
 import { TARGET, TMP_DIR } from '../lib/constants.ts';
-import EntriesIterator from '../lib/EntriesIterator.ts';
-import loadEntries from '../lib/loadEntries.ts';
-import validateFiles from '../lib/validateFiles.ts';
+import EntriesIterator from '../lib/entries-iterator.ts';
+import loadEntries from '../lib/load-entries.ts';
+import validateFiles from '../lib/validate-files.ts';
 
 async function extract(iterator: EntriesIterator, dest: string, options: ExtractOptions) {
   const links: Entry[] = [];

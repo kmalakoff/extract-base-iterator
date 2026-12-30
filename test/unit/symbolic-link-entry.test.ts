@@ -4,7 +4,7 @@ import { safeRm } from 'fs-remove-compat';
 import mkdirp from 'mkdirp-classic';
 import path from 'path';
 import url from 'url';
-import SymbolicLinkEntry from '../../src/SymbolicLinkEntry.ts';
+import SymbolicLinkEntry from '../../src/symbolic-link-entry.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const TMP_DIR = path.join(__dirname, '..', '..', '.tmp-symlink-entry-test');

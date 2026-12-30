@@ -4,10 +4,10 @@ import { safeRm } from 'fs-remove-compat';
 import mkdirp from 'mkdirp-classic';
 import path from 'path';
 import url from 'url';
-import DirectoryEntry from '../../src/DirectoryEntry.ts';
-import FileEntry from '../../src/FileEntry.ts';
-import LinkEntry from '../../src/LinkEntry.ts';
-import SymbolicLinkEntry from '../../src/SymbolicLinkEntry.ts';
+import DirectoryEntry from '../../src/directory-entry.ts';
+import FileEntry from '../../src/file-entry.ts';
+import LinkEntry from '../../src/link-entry.ts';
+import SymbolicLinkEntry from '../../src/symbolic-link-entry.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const TMP_DIR = path.join(__dirname, '..', '..', '.tmp-symlink-escape-test');
@@ -66,7 +66,8 @@ describe('symlink escape', () => {
         let escaped = true;
         try {
           fs.lstatSync(path.join(TMP_DIR, 'escaped-link'));
-        } catch (_) {
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
           escaped = false;
         }
         assert.ok(!escaped, 'symlink escaped dest');

@@ -10,7 +10,7 @@
  * All utilities support Node.js 0.8+
  */
 
-import BufferList from './BufferList.ts';
+import BufferList from './buffer-list.ts';
 
 export { BufferList };
 
@@ -30,6 +30,7 @@ export {
   bufferSliceCopy,
   canAllocateBufferSize,
   createInflateRawStream,
+  createWriteStreamCloser,
   destroyStream,
   inflateRaw,
   isNaN,
@@ -44,9 +45,9 @@ export {
   writeUInt64LE,
 } from './compat.ts';
 export { crc32, crc32Region, verifyCrc32, verifyCrc32Region } from './crc32.ts';
-export { default as EntryStream } from './EntryStream.ts';
-export { type CleanupFn, default as Lock } from './Lock.ts';
-export { default as normalizePath } from './normalizePath.ts';
-export { default as safeJoinPath } from './safeJoinPath.ts';
-export { default as streamToString, type StreamToStringCallback } from './streamToString.ts';
-export { default as stripPath } from './stripPath.ts';
+export { default as EntryStream } from './entry-stream.ts';
+export { type CleanupFn, default as Lock } from './lock.ts';
+export { default as normalizePath } from './normalize-path.ts';
+export { default as safeJoinPath } from './safe-join-path.ts';
+export { default as streamToString, type StreamToStringCallback } from './stream-to-string.ts';
+export { default as stripPath } from './strip-path.ts';

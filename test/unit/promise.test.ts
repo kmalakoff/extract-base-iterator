@@ -5,9 +5,9 @@ import mkdirp from 'mkdirp-classic';
 import Pinkie from 'pinkie-promise';
 import Queue from 'queue-cb';
 import { TARGET, TMP_DIR } from '../lib/constants.ts';
-import EntriesIterator from '../lib/EntriesIterator.ts';
-import loadEntries from '../lib/loadEntries.ts';
-import validateFiles from '../lib/validateFiles.ts';
+import EntriesIterator from '../lib/entries-iterator.ts';
+import loadEntries from '../lib/load-entries.ts';
+import validateFiles from '../lib/validate-files.ts';
 
 function extract(iterator: EntriesIterator, dest: string, options: ExtractOptions & { concurrency?: number }, callback: (err?: Error | null) => void) {
   const links: Entry[] = [];

@@ -13,6 +13,7 @@
  */
 
 // ESM-compatible require - works in both CJS and ESM
+import type fs from 'fs';
 import Module from 'module';
 import os from 'os';
 
@@ -482,6 +483,40 @@ export function destroyStream(stream: unknown, err?: Error | null): void {
     if (err !== undefined) s.destroy(err);
     else s.destroy();
   }
+}
+
+/**
+ * Track an fs.WriteStream from creation. The returned function destroys the stream and calls back once it has closed.
+ *
+ * @param writeStream - a stream that has not yet emitted `open` or `close`
+ */
+export function createWriteStreamCloser(writeStream: fs.WriteStream): (callback: () => void) => void {
+  let opened = false;
+  let closed = false;
+  writeStream.once('open', () => {
+    opened = true;
+  });
+  writeStream.once('close', () => {
+    closed = true;
+  });
+
+  return (callback) => {
+    // Suppress late EBADF on Node 0.8 after destroying an active WriteStream
+    writeStream.on('error', () => {});
+    if (closed) {
+      callback();
+      return;
+    }
+    writeStream.once('close', () => callback());
+    destroyStream(writeStream);
+    // Node 0.10-0.12 can leave a pending open unclosed after destroy().
+    const ws = writeStream as fs.WriteStream & { close?: () => void; closed?: boolean; fd?: number | null };
+    if (!opened && !closed && typeof ws.close === 'function') {
+      writeStream.once('open', () => {
+        if (!closed && !ws.closed && ws.fd !== null && typeof ws.close === 'function') ws.close();
+      });
+    }
+  };
 }
 
 // Node 0.x native streams lack Streams3 behaviour; use readable-stream for major === 0.

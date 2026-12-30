@@ -1,5 +1,5 @@
 import fs, { type NoParamCallback } from 'fs';
-import lstatReal from './lstatReal.ts';
+import lstatReal from './lstat-real.ts';
 
 export default function symlinkWin32(linkFullPath: string, linkpath: string, fullPath: string, callback: NoParamCallback) {
   lstatReal(linkFullPath, (err, targetStat) => {

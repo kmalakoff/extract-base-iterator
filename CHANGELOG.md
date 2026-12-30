@@ -2,6 +2,12 @@
 
 All notable changes to extract-base-iterator are documented here.
 
+## [3.5.4] - 2026-12-29
+
+### Added
+
+- Export `createWriteStreamCloser(writeStream)`: returns a function that destroys an `fs.WriteStream` and calls back once it has closed, including on Node 0.10-0.12 when the file is still opening.
+
 ## [3.5.3] - 2026-12-29
 
 ### Fixed

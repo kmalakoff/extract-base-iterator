@@ -29,10 +29,10 @@ export interface LinkAttributes {
   linkpath: string;
 }
 
-import type { default as DirectoryEntry } from './DirectoryEntry.ts';
-import type { default as FileEntry } from './FileEntry.ts';
-import type { default as LinkEntry } from './LinkEntry.ts';
-import type { default as SymbolicLinkEntry } from './SymbolicLinkEntry.ts';
+import type { default as DirectoryEntry } from './directory-entry.ts';
+import type { default as FileEntry } from './file-entry.ts';
+import type { default as LinkEntry } from './link-entry.ts';
+import type { default as SymbolicLinkEntry } from './symbolic-link-entry.ts';
 
 export type Entry = DirectoryEntry | FileEntry | LinkEntry | SymbolicLinkEntry;
 
